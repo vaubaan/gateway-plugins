@@ -1,0 +1,8 @@
+# Declared by the gateway's own repository: the socle and the official plugins.
+id: mux
+name: Mux
+repo: https://github.com/vaubaan/gateway
+path: plugins/mux
+version: 0.1.0
+commit: f92e9e1f6196892a494e75d3f69bffc74cfe1ca3
+owners: [vaubaan/maintainers]
