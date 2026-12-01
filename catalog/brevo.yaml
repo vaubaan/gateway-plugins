@@ -1,0 +1,8 @@
+# Declared by the gateway's own repository: the socle and the official plugins.
+id: brevo
+name: Brevo
+repo: https://github.com/vaubaan/gateway
+path: plugins/brevo
+version: 0.1.0
+commit: 0feda0e783523c8faef6ce95edb1ab70e9957383
+owners: [vaubaan/maintainers]
