@@ -1,0 +1,8 @@
+# Declared by the gateway's own repository: the socle and the official plugins.
+id: posthog
+name: PostHog
+repo: https://github.com/vaubaan/gateway
+path: plugins/posthog
+version: 0.1.0
+commit: a5ebf3decbe270f5182a8d57cfbcfced93e0684c
+owners: [vaubaan/maintainers]
