@@ -3,6 +3,6 @@ id: notion
 name: Notion
 repo: https://github.com/vaubaan/gateway
 path: plugins/notion
-version: 0.3.0
-commit: cb827e2af00e8af3213e9c84457f38f08c5a7bbf
+version: 0.3.1
+commit: 0864730cfc691445dade403bb271e23e6baf0d49
 owners: [vaubaan/maintainers]
