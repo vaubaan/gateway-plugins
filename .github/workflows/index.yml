@@ -8,6 +8,10 @@
 # and a certificate minted here names this file, never the one an instance trusts to sign
 # "Vaubaan". It runs no plugin code: it reads the declarations and the published archives.
 # The index is not trusted by instances: an archive is kept only once its signature verifies.
+#
+# Two jobs: deploy-pages lists the run's artifacts, and right after an upload in the same job
+# that list can come back empty ("No artifacts named github-pages", actions/deploy-pages#451,
+# #458). Deploying from a job of its own, once `index` has finished, finds the artifact.
 name: index
 
 on:
@@ -30,11 +34,7 @@ jobs:
     timeout-minutes: 15
     permissions:
       contents: read
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
+      pages: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -70,5 +70,17 @@ jobs:
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
           path: ${{ runner.temp }}/site
+
+  deploy:
+    needs: index
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
       - id: deploy
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
