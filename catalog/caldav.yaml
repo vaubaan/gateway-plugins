@@ -3,6 +3,6 @@ id: caldav
 name: CalDAV Calendar
 repo: https://github.com/vaubaan/gateway
 path: plugins/caldav
-version: 0.2.1
-commit: bca396f81476711d7419899d2b8ce9f1f37133a3
+version: 0.2.2
+commit: f1a981887630a5ff3eaf498124105e3bfdf41f71
 owners: [vaubaan/maintainers]
