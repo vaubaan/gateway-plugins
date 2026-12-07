@@ -3,6 +3,6 @@ id: posthog
 name: PostHog
 repo: https://github.com/vaubaan/gateway
 path: plugins/posthog
-version: 0.1.0
-commit: a5ebf3decbe270f5182a8d57cfbcfced93e0684c
+version: 0.2.0
+commit: 612cbf3a1af7160978d83f63d1e349056a883081
 owners: [vaubaan/maintainers]

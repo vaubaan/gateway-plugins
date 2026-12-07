@@ -3,6 +3,6 @@ id: axonaut
 name: Axonaut
 repo: https://github.com/vaubaan/gateway
 path: plugins/axonaut
-version: 0.1.1
-commit: bca396f81476711d7419899d2b8ce9f1f37133a3
+version: 0.2.0
+commit: 612cbf3a1af7160978d83f63d1e349056a883081
 owners: [vaubaan/maintainers]
