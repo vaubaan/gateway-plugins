@@ -3,9 +3,11 @@
 //   node scripts/declarations.mjs check            every declaration, exit 1 on a problem
 //   node scripts/declarations.mjs json <id>        one declaration as JSON (for the workflows)
 //   node scripts/declarations.mjs changed <base>   the ids whose build changed since <base>
-//   node scripts/declarations.mjs index <digests> [<manifests>]
+//   node scripts/declarations.mjs index <digests> [<manifests>] [<packages>]
 //                                                  the catalog's index.json, from every declaration
-//                                                  and <digests>, one "<id> <sha256>" per line
+//                                                  and <digests>, one "<id> <version> <sha256>" per
+//                                                  published version; <packages>/<id>-v<version>.json
+//                                                  the archives' package.json (their SDK range)
 //
 // A declaration is flat YAML, one `key: value` per line, `owners` a flow list:
 //
@@ -107,6 +109,54 @@ export function markOf(manifestFile) {
     : { icon };
 }
 
+const SDK_PACKAGE = '@vaubaan/plugin-sdk';
+
+/**
+ * The SDK range an archive's package.json declares (`peerDependencies["@vaubaan/plugin-sdk"]`,
+ * written by vaubaan-plugin build), read as data; `undefined` when missing or unreadable.
+ * Never throws.
+ */
+export function sdkRangeOf(packageFile) {
+  let pkg;
+  try {
+    pkg = JSON.parse(readFileSync(packageFile, 'utf8'));
+  } catch {
+    return undefined;
+  }
+  const range = pkg?.peerDependencies?.[SDK_PACKAGE];
+  return typeof range === 'string' && range.length <= 200 && /^[0-9A-Za-z.^~<>=|\s*-]+$/.test(range)
+    ? range
+    : undefined;
+}
+
+/** Semver precedence of two `x.y.z[-pre]` versions, newest first. Pure. */
+export function newestFirst(a, b) {
+  const parse = (v) => {
+    const [core, pre] = v.split(/-(.*)/s);
+    return { nums: core.split('.').map(Number), pre: pre === undefined ? [] : pre.split('.') };
+  };
+  const x = parse(a);
+  const y = parse(b);
+  for (let i = 0; i < 3; i += 1) if (x.nums[i] !== y.nums[i]) return y.nums[i] - x.nums[i];
+  if (x.pre.length === 0 || y.pre.length === 0) return x.pre.length - y.pre.length;
+  for (let i = 0; i < Math.max(x.pre.length, y.pre.length); i += 1) {
+    const p = x.pre[i];
+    const q = y.pre[i];
+    if (p === undefined) return 1;
+    if (q === undefined) return -1;
+    if (p === q) continue;
+    const pn = /^\d+$/.test(p);
+    const qn = /^\d+$/.test(q);
+    if (pn && qn) return Number(q) - Number(p);
+    if (pn !== qn) return pn ? 1 : -1;
+    return q < p ? -1 : 1;
+  }
+  return 0;
+}
+
+/** The most versions of one plugin the index lists (the newest ones). */
+export const INDEX_VERSIONS_PER_PLUGIN = 30;
+
 export function allDeclarations(dir = CATALOG) {
   return readdirSync(dir)
     .filter((name) => name.endsWith('.yaml'))
@@ -172,28 +222,50 @@ function main(argv) {
   }
   if (command === 'index') {
     const manifests = argv[2];
-    // The index an instance reads (ADR plugin-catalog-rebuilt-from-source, amendment
-    // 2026-11-19): every declaration, at its declared version, with its archive's sha256.
-    const digests = new Map(
-      readFileSync(arg, 'utf8')
-        .split('\n')
-        .filter((line) => line.trim() !== '')
-        .map((line) => line.trim().split(/\s+/)),
-    );
+    const packages = argv[3];
+    // The index an instance reads (ADR plugin-catalog-rebuilt-from-source, amendments
+    // 2026-11-19 and 2026-12-08): every declaration, at its declared version, with its
+    // archive's sha256, and the versions published of it, each with its SDK range.
+    const published = new Map();
+    for (const line of readFileSync(arg, 'utf8').split('\n')) {
+      if (line.trim() === '') continue;
+      const [id, version, sha256] = line.trim().split(/\s+/);
+      if (!published.has(id)) published.set(id, new Map());
+      published.get(id).set(version, sha256);
+    }
     const all = allDeclarations();
     const problems = all.flatMap((d) => d.problems);
     const plugins = {};
     for (const { declaration } of all) {
-      const sha256 = digests.get(declaration.id);
+      const digests = published.get(declaration.id) ?? new Map();
+      const sha256 = digests.get(declaration.version);
       if (!/^[0-9a-f]{64}$/.test(sha256 ?? '')) {
         problems.push(`${declaration.id}: no sha256 for ${declaration.version}`);
         continue;
       }
+      const rangeOf = (version) =>
+        packages === undefined
+          ? undefined
+          : sdkRangeOf(join(packages, `${declaration.id}-v${version}.json`));
+      const sdk = rangeOf(declaration.version);
+      if (packages !== undefined && sdk === undefined) {
+        problems.push(`${declaration.id}: no SDK range in the archive of ${declaration.version}`);
+        continue;
+      }
+      // Never a version above the declared one (a release the declaration moved back from),
+      // nor one without a digest or an SDK range: an instance could not check it.
+      const versions = [...digests]
+        .filter(([version, digest]) => newestFirst(version, declaration.version) >= 0 && /^[0-9a-f]{64}$/.test(digest))
+        .map(([version, digest]) => ({ version, sha256: digest, sdk: rangeOf(version) }))
+        .filter((v) => v.sdk !== undefined)
+        .sort((a, b) => newestFirst(a.version, b.version))
+        .slice(0, INDEX_VERSIONS_PER_PLUGIN);
       plugins[declaration.id] = {
         name: declaration.name,
         version: declaration.version,
         sha256,
         ...(manifests === undefined ? {} : markOf(join(manifests, `${declaration.id}.json`))),
+        ...(sdk === undefined ? {} : { sdk, versions }),
       };
     }
     if (problems.length > 0) {
@@ -206,7 +278,7 @@ function main(argv) {
     return 0;
   }
   console.error(
-    'usage: node scripts/declarations.mjs check | json <id> | changed <base> | index <digests> [<manifests>]',
+    'usage: node scripts/declarations.mjs check | json <id> | changed <base> | index <digests> [<manifests>] [<packages>]',
   );
   return 2;
 }
