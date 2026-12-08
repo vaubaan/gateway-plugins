@@ -1,8 +1,9 @@
-# The catalog's index (ADR plugin-catalog-rebuilt-from-source, amendment 2026-11-19):
-# after each release, `index.json` on this repository's GitHub Pages names every declared
-# plugin, its service's name, its version, the sha256 of its archive and the icon its archive's
-# manifest declares. Instances read it at their versions check; a gateway release copies it
-# (`npm run release:prepare`).
+# The catalog's index (ADR plugin-catalog-rebuilt-from-source, amendments 2026-11-19 and
+# 2026-12-08): after each release, `index.json` on this repository's GitHub Pages names every
+# declared plugin, its service's name, its version, the sha256 of its archive and the icon its
+# archive's manifest declares, and every version published of it with its sha256 and the SDK
+# range its archive's package.json declares (peerDependencies["@vaubaan/plugin-sdk"]). Instances
+# read it at their versions check; a gateway release copies it (`npm run release:prepare`).
 #
 # A workflow of its own, never a job of release.yml: deploying to Pages needs an OIDC token,
 # and a certificate minted here names this file, never the one an instance trusts to sign
@@ -43,28 +44,39 @@ jobs:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 26
-      - name: Digests of the published archives
+      - name: Digests and SDK ranges of the published archives
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           shopt -s nullglob
           : > "$RUNNER_TEMP/digests.txt"
-          mkdir -p "$RUNNER_TEMP/manifests"
+          mkdir -p "$RUNNER_TEMP/manifests" "$RUNNER_TEMP/packages" "$RUNNER_TEMP/assets"
+          gh release list --repo "$GITHUB_REPOSITORY" --exclude-drafts --limit 1000 \
+            --json tagName --jq '.[].tagName' > "$RUNNER_TEMP/tags.txt"
           for file in catalog/*.yaml; do
             id="$(basename "$file" .yaml)"
-            version="$(node -e "process.stdout.write(JSON.parse(process.argv[1]).version)" "$(node scripts/declarations.mjs json "$id")")"
-            tag="$id-v$version"
-            gh release download "$tag" --repo "$GITHUB_REPOSITORY" --pattern "$tag.tgz" --dir "$RUNNER_TEMP/assets" --clobber
-            echo "$id $(sha256sum "$RUNNER_TEMP/assets/$tag.tgz" | cut -d' ' -f1)" >> "$RUNNER_TEMP/digests.txt"
-            # Its manifest, read as data for the service's mark: one member, to stdout, never extracted.
-            tar -xzOf "$RUNNER_TEMP/assets/$tag.tgz" vaubaan-manifest.json > "$RUNNER_TEMP/manifests/$id.json"
+            declared="$(node -e "process.stdout.write(JSON.parse(process.argv[1]).version)" "$(node scripts/declarations.mjs json "$id")")"
+            # Every version the catalog published of it, not only the declared one: an
+            # instance picks the newest whose SDK range its own SDK accepts.
+            grep -E "^${id}-v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$" "$RUNNER_TEMP/tags.txt" | while read -r tag; do
+              version="${tag#"$id-v"}"
+              gh release download "$tag" --repo "$GITHUB_REPOSITORY" --pattern "$tag.tgz" --dir "$RUNNER_TEMP/assets" --clobber
+              echo "$id $version $(sha256sum "$RUNNER_TEMP/assets/$tag.tgz" | cut -d' ' -f1)" >> "$RUNNER_TEMP/digests.txt"
+              # Its package.json, read as data for the SDK range: one member, to stdout, never extracted.
+              tar -xzOf "$RUNNER_TEMP/assets/$tag.tgz" package.json > "$RUNNER_TEMP/packages/$tag.json"
+              if [ "$version" = "$declared" ]; then
+                # Its manifest, read as data for the service's mark.
+                tar -xzOf "$RUNNER_TEMP/assets/$tag.tgz" vaubaan-manifest.json > "$RUNNER_TEMP/manifests/$id.json"
+              fi
+              rm "$RUNNER_TEMP/assets/$tag.tgz"
+            done
           done
       - name: index.json
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/site"
-          node scripts/declarations.mjs index "$RUNNER_TEMP/digests.txt" "$RUNNER_TEMP/manifests" > "$RUNNER_TEMP/site/index.json"
+          node scripts/declarations.mjs index "$RUNNER_TEMP/digests.txt" "$RUNNER_TEMP/manifests" "$RUNNER_TEMP/packages" > "$RUNNER_TEMP/site/index.json"
           cat "$RUNNER_TEMP/site/index.json"
       - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
