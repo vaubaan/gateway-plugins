@@ -3,6 +3,6 @@ id: brevo
 name: Brevo
 repo: https://github.com/vaubaan/gateway
 path: plugins/brevo
-version: 0.3.0
-commit: 2112d295d53645925b51e5ac68322316a601bd6c
+version: 0.3.1
+commit: 7c0393a32edd01d6c347b2f6c51393f4a8b108d1
 owners: [vaubaan/maintainers]
