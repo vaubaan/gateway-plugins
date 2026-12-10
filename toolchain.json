@@ -1,5 +1,5 @@
 {
   "//": "The gateway commit whose vaubaan-plugin builds and packs every plugin of the catalog. Moved by a reviewed pull request, never by a declaration.",
   "repo": "https://github.com/vaubaan/gateway",
-  "commit": "7c0393a32edd01d6c347b2f6c51393f4a8b108d1"
+  "commit": "24df273cd244ba1a93198a388055c6bd3b3a051c"
 }
