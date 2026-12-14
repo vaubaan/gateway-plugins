@@ -3,6 +3,6 @@ id: stripe
 name: Stripe
 repo: https://github.com/vaubaan/gateway
 path: plugins/stripe
-version: 0.8.0
-commit: d477acb92e263c82dba0bb58f0b45809cadcce43
+version: 0.9.0
+commit: 51650e38fe91ab970e1ec10e46be6f56087ab921
 owners: [vaubaan/maintainers]
