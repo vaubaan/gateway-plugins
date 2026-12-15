@@ -3,6 +3,6 @@ id: resend
 name: Resend
 repo: https://github.com/vaubaan/gateway
 path: plugins/resend
-version: 0.8.1
-commit: 7c0393a32edd01d6c347b2f6c51393f4a8b108d1
+version: 0.9.0
+commit: ba9bcab7d99ae5fe7e4141be635f1bb45ec73af1
 owners: [vaubaan/maintainers]
