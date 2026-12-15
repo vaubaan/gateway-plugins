@@ -3,6 +3,6 @@ id: github
 name: GitHub
 repo: https://github.com/vaubaan/gateway
 path: plugins/github
-version: 6.6.0
-commit: 24df273cd244ba1a93198a388055c6bd3b3a051c
+version: 6.7.0
+commit: ba9bcab7d99ae5fe7e4141be635f1bb45ec73af1
 owners: [vaubaan/maintainers]
