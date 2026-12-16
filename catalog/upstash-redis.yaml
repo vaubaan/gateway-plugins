@@ -3,6 +3,6 @@ id: upstash-redis
 name: Upstash Redis
 repo: https://github.com/vaubaan/gateway
 path: plugins/upstash-redis
-version: 4.4.0
-commit: ba9bcab7d99ae5fe7e4141be635f1bb45ec73af1
+version: 5.0.0
+commit: 6697a5fa03a73252ab43858daffa2384bb5fd086
 owners: [vaubaan/maintainers]
