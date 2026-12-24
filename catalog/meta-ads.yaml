@@ -3,6 +3,6 @@ id: meta-ads
 name: Meta Ads
 repo: https://github.com/vaubaan/gateway
 path: plugins/meta-ads
-version: 1.0.2
-commit: ec3e24ea02daceafda93d1eb4e99beced057f388
+version: 2.0.0
+commit: d7e81dca49154b4d9b149ee064714cd0f4fa0a19
 owners: [vaubaan/maintainers]

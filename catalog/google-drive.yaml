@@ -3,6 +3,6 @@ id: google-drive
 name: Google Drive
 repo: https://github.com/vaubaan/gateway
 path: plugins/google-drive
-version: 1.0.0
-commit: 6697a5fa03a73252ab43858daffa2384bb5fd086
+version: 2.0.0
+commit: d7e81dca49154b4d9b149ee064714cd0f4fa0a19
 owners: [vaubaan/maintainers]
