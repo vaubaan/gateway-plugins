@@ -3,6 +3,6 @@ id: gmail
 name: Gmail
 repo: https://github.com/vaubaan/gateway
 path: plugins/gmail
-version: 4.1.0
-commit: 3c97dd98d55ebd8220bdccf4a90b11518ae01f68
+version: 5.0.0
+commit: d7e81dca49154b4d9b149ee064714cd0f4fa0a19
 owners: [vaubaan/maintainers]
