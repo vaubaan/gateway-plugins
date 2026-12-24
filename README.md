@@ -7,8 +7,8 @@ source repository, the exact commit and its version. This repository holds no pl
 - **A pull request** that adds or changes a declaration is checked by `check`: the declarations are
   read, and each one it touches is **rebuilt from its declared commit** with the catalog's toolchain
   (`toolchain.json`, a commit of the gateway), without any secret. The job summary shows what the
-  review reads: the version and commit before and after, the permissions of the risk catalog, the
-  files of the archive.
+  review reads: the version and commit before and after, the actions of `actions.yaml` with their
+  facts, the files of the archive.
 - **On main**, `release` rebuilds every declaration that has no release yet, signs its manifest
   **keyless** (Sigstore public-good: the certificate names `.github/workflows/release.yml` of this
   repository on `main`), packs the archive and publishes it as the release `<id>-v<version>`. That
@@ -32,8 +32,17 @@ Decisions: [plugin-catalog-rebuilt-from-source](https://github.com/vaubaan/gatew
 
 1. Write it in your own repository with `@vaubaan/plugin-sdk` and check it (`vaubaan-plugin build`).
 2. Open a pull request adding `catalog/<id>.yaml` (format in [`catalog/README.md`](catalog/README.md)).
-3. A maintainer reviews the risk catalog and the classifier of the declared commit. A new version is a
-   pull request changing `version` and `commit`.
+3. A maintainer reviews, at the declared commit, what the plugin declares with SDK 6:
+   - `actions.yaml`: each action, its resource type and its five facts (reversibility, blast, data,
+     cost, visibility), its default limit and rate ceiling;
+   - `toolActions`: which actions each tool may perform;
+   - `parts()`: how each call is cut into the resources and actions it reaches; a write named as a
+     read is a refusal;
+   - by hand, that no credential the plugin asks for is read-write when its tools only read: no check
+     enforces it yet (in the gateway, `plugin-read-write-grants.test.ts` keeps a snapshot; intent
+     "Say whether an action reads").
+
+   A new version is a pull request changing `version` and `commit`.
 
 ## Rules
 
