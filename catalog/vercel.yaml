@@ -3,6 +3,6 @@ id: vercel
 name: Vercel
 repo: https://github.com/vaubaan/gateway
 path: plugins/vercel
-version: 6.1.0
-commit: d7e81dca49154b4d9b149ee064714cd0f4fa0a19
+version: 6.2.0
+commit: 591db137ca84d12c5ee7cfcd8fef1f6feda2ce01
 owners: [vaubaan/maintainers]
