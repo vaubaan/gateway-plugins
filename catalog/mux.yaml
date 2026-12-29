@@ -3,6 +3,6 @@ id: mux
 name: Mux
 repo: https://github.com/vaubaan/gateway
 path: plugins/mux
-version: 2.0.0
-commit: d7e81dca49154b4d9b149ee064714cd0f4fa0a19
+version: 3.0.0
+commit: de6bda4c044d81ea3065f3047a059f6d364d3464
 owners: [vaubaan/maintainers]
