@@ -1,0 +1,8 @@
+# Declared by the gateway's own repository: the socle and the official plugins.
+id: s3
+name: S3-compatible storage
+repo: https://github.com/vaubaan/gateway
+path: plugins/s3
+version: 0.1.0
+commit: 3fe7d4478578157b5bdcbe0cda061a76486a5c35
+owners: [vaubaan/maintainers]
