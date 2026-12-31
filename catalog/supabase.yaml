@@ -3,6 +3,6 @@ id: supabase
 name: Supabase
 repo: https://github.com/vaubaan/gateway
 path: plugins/supabase
-version: 8.2.1
-commit: ab1948df92df425b078fb9d9b41db22649030d9f
+version: 8.3.0
+commit: 29edee8bfbf2023ab6933e567a3dd18c57fefa75
 owners: [vaubaan/maintainers]
